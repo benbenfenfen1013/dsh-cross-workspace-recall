@@ -1,0 +1,54 @@
+{
+  "name": "dsh-cross-workspace-recall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "跨工作区搜索与读取历史 DSH 会话：给 agent 提供 session_search / session_read 两个工具，中文任意子串命中，按轮次输出对话时间线。",
+  "license": "MIT",
+  "author": "benbenfenfen1013",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benbenfenfen1013/dsh-cross-workspace-recall.git"
+  },
+  "homepage": "https://github.com/benbenfenfen1013/dsh-cross-workspace-recall#readme",
+  "bugs": {
+    "url": "https://github.com/benbenfenfen1013/dsh-cross-workspace-recall/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "session",
+    "search",
+    "recall",
+    "transcript"
+  ],
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/index.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "tools",
+    "test"
+  ],
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

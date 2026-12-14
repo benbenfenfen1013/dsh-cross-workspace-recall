@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "跨会话回想",
+    "description": "让 agent 搜索并读取本机任意工作区的历史会话：session_search 跨会话找关键词，session_read 按会话读轮次时间线。中文任意子串可命中，只读，不改任何会话数据。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,9 @@
+# dsh-cross-workspace-recall：跨工作区搜索与读取历史 DSH 会话。
+# 会话文件来自 ~/.dsh/sessions（多帧 zstd），索引缓存在 ~/.dsh/cache/session-recall。
+- insert:
+    - id: session-recall
+      name: dsh-cross-workspace-recall
+      config:
+        maxSearchResults: 15
+        maxAssistantChars: 1500
+        maxReadTurns: 12

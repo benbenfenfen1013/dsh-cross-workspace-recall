@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session recall",
+    "description": "Let the agent search and read past sessions from any workspace on this machine: session_search finds keywords across sessions, session_read renders one session as a turn-by-turn transcript. Chinese substring search works; read-only, never modifies session data.",
+    "detail": "docs/DETAIL.md"
+  }
+}
