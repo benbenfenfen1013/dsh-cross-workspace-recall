@@ -159,9 +159,24 @@ function fmtTime(ms) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
+/** 去掉孤立代理项（lone surrogate）：UTF-16 切片可能把 emoji 从中间切开，
+ *  这种字符进入工具输出后会让下游严格 JSON 解析器直接拒收整条请求。 */
+function wellFormed(s) {
+  const t = String(s ?? '')
+  if (typeof t.toWellFormed === 'function') return t.toWellFormed()
+  return t.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD')
+}
+
 function clip(s, n) {
   const t = String(s || '').replace(/\s+/g, ' ').trim()
-  return t.length > n ? t.slice(0, n) + '…' : t
+  if (t.length <= n) return t
+  let end = n
+  // 不要把代理对（emoji 等）从中间切开
+  if (end > 0) {
+    const code = t.charCodeAt(end - 1)
+    if (code >= 0xd800 && code <= 0xdbff) end--
+  }
+  return wellFormed(t.slice(0, end) + '…')
 }
 
 function shortId(id) {
@@ -411,7 +426,7 @@ export function apply(ctx, config = {}) {
     },
     output: {
       schema: { type: 'string' },
-      render: (_args, value) => [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }],
+      render: (_args, value) => [{ type: 'text', text: wellFormed(typeof value === 'string' ? value : JSON.stringify(value, null, 2)) }],
     },
     async execute(args) {
       const { index } = await ensureIndex()
@@ -438,7 +453,7 @@ export function apply(ctx, config = {}) {
     },
     output: {
       schema: { type: 'string' },
-      render: (_args, value) => [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }],
+      render: (_args, value) => [{ type: 'text', text: wellFormed(typeof value === 'string' ? value : JSON.stringify(value, null, 2)) }],
     },
     async execute(args) {
       const hasTarget =

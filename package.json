@@ -1,6 +1,6 @@
 {
   "name": "dsh-cross-workspace-recall",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "跨工作区搜索与读取历史 DSH 会话：给 agent 提供 session_search / session_read 两个工具，中文任意子串命中，按轮次输出对话时间线。",

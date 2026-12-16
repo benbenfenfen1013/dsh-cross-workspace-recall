@@ -164,3 +164,51 @@ test('索引缓存可复用：第二次构建时没有文件变化就不重新�
   const first = await ensureIndex()
   assert.equal(first.parsed, 0)
 })
+
+function hasLoneSurrogate(s) {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const next = s.charCodeAt(i + 1)
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true
+      i++
+    } else if (c >= 0xdc00 && c <= 0xdfff) {
+      return true
+    }
+  }
+  return false
+}
+
+test('截断时不把 emoji 劈成孤立代理项（否则下游 JSON 解析会整条拒收）', () => {
+  const emoji = '😋'
+
+  // 用户片段截断点 260（搜索）/ 1200（读取）正好落在 emoji 的高代理项上
+  const userText = 'u'.repeat(259) + emoji + 'mid' + 'q'.repeat(1199 - 264) + emoji + 'user-tail'
+  // 助手片段截断点 300（搜索）/ 1500（读取）正好落在 emoji 的高代理项上
+  const assistantText = 'a'.repeat(299) + emoji + 'mid' + 'z'.repeat(1499 - 304) + emoji + 'asst-tail'
+
+  const fake = {
+    sessions: [
+      {
+        id: 'session-emoji',
+        cwd: 'C:\\work\\emoji',
+        title: 'emoji 边界',
+        updatedAt: 1700000000000,
+        turns: [
+          { time: 1700000000000, user: userText, assistant: [assistantText] },
+          { time: 1700000001000, user: '你好😋世界', assistant: ['收到😋'] },
+        ],
+      },
+    ],
+  }
+
+  const searchOut = renderSearch(searchSessions(fake, 'tail', { limit: 5 }), 'tail')
+  assert.equal(hasLoneSurrogate(searchOut), false, 'session_search 输出含孤立代理项')
+
+  const readOut = renderSession(fake, { sessionId: 'session-emoji' })
+  assert.equal(hasLoneSurrogate(readOut), false, 'session_read 输出含孤立代理项')
+
+  // 不在截断边界上的 emoji 必须原样保留
+  assert.match(readOut, /你好😋世界/)
+  assert.match(readOut, /收到😋/)
+})

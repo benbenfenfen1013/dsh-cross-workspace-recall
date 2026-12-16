@@ -113,6 +113,13 @@ $env:ELECTRON_RUN_AS_NODE=1; & "C:\Program Files\DSH NEXT\DSH NEXT.exe" --test t
 - `tools/selftest.mjs`：对真实会话跑一遍索引 + 搜索 + 读取，用来测性能。
 - `docs/DETAIL.md`：实现细节与实测数据。
 
+## 更新日志
+
+- 0.1.1：修复片段按 UTF-16 长度截断时可能把 emoji 从中间劈开、留下孤立代理项（lone surrogate）的问题。
+  这类字符进入工具结果后，严格 JSON 解析的服务端（如 DeepSeek 网关）会报
+  `unexpected end of hex escape` 并拒收整条请求；坏片段还会随工具结果留在会话历史里，
+  导致该会话之后每条消息都失败。现在截断不拆分代理对，工具输出统一经 `toWellFormed()` 清理。
+
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
